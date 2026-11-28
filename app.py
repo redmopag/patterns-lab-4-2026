@@ -1,5 +1,6 @@
 from document import DrawingDocument
 from legacy import export_to_dict, render_text
+from memento import History
 from models import Circle, Point, Rectangle, Style, TextLabel
 
 
@@ -18,9 +19,48 @@ def build_demo_document() -> DrawingDocument:
 
 def main() -> None:
     document = build_demo_document()
+    history = History()
 
-    print("TEXT RENDER")
+    print("ИСХОДНЫЙ ДОКУМЕНТ")
     print(render_text(document.shapes()))
+
+    template = document.shapes()[0]
+    stamp = template.clone()
+    stamp.move(0, 25)
+    stamp.style.fill = "khaki"
+    document.add(stamp)
+    print()
+    print("PROTOTYPE: КЛОН ШАБЛОНА (смещение + перекраска копии)")
+    print(render_text(document.shapes()))
+    print(f"стиль оригинала не тронут: fill={template.style.fill}")
+
+    history.checkpoint(document)
+    document.move_all(3, 1)
+    print()
+    print("MEMENTO: CHECKPOINT, ЗАТЕМ move_all(3, 1)")
+    print(render_text(document.shapes()))
+
+    history.checkpoint(document)
+    document.add(TextLabel(Point(50, 5), "note"))
+    print()
+    print("MEMENTO: CHECKPOINT, ЗАТЕМ ДОБАВЛЕНИЕ МЕТКИ")
+    print(render_text(document.shapes()))
+
+    history.undo(document)
+    print()
+    print("UNDO: метки нет")
+    print(render_text(document.shapes()))
+
+    history.undo(document)
+    print()
+    print("UNDO: до move_all(3, 1)")
+    print(render_text(document.shapes()))
+
+    history.redo(document)
+    print()
+    print("REDO: move_all(3, 1) снова применён")
+    print(render_text(document.shapes()))
+
     print()
     print("DICT EXPORT")
     print(export_to_dict(document.shapes()))

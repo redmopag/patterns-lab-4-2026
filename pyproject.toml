@@ -9,6 +9,10 @@ dev = [
     "pytest>=8.0",
 ]
 
+[tool.setuptools]
+packages = ["interfaces", "legacy", "memento", "models"]
+py-modules = ["document"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 python_files = ["test_*.py"]
